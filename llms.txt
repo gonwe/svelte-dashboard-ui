@@ -1,0 +1,150 @@
+# svelte-dashboard-ui
+
+> Reusable, standalone Svelte 5 (Runes) dashboard UI component library with built-in light/dark themes, zero Bootstrap dependency, and zero business coupling.
+
+## Guidelines for AI Assistants
+
+- **Framework**: Svelte 5 Runes ONLY (`$props()`, `$bindable()`, `$state()`, `$derived()`, `$effect()`, `{#snippet ...}`). Do NOT use Svelte 4 `export let`, `createEventDispatcher`, or `<slot>`.
+- **Events**: Use callback props (`onchange`, `onsubmit`, `ontoggle`, `onnavigate`, `onelementclick`, `ondone`, `onsuccess`, `onerror`, `onclose`).
+- **Styling**: Built-in design system (`src/lib/styles/theme.css`) imported automatically by `DashboardProvider` and the root entry `svelte-dashboard-ui`. No Bootstrap or external icon fonts required.
+- **Imports**: Import from `'svelte-dashboard-ui'` or subpath exports (`'svelte-dashboard-ui/ui'`, `'svelte-dashboard-ui/date'`, `'svelte-dashboard-ui/file'`, `'svelte-dashboard-ui/editors'`, `'svelte-dashboard-ui/charts'`).
+
+## Installation & Quick Start
+
+```bash
+npm install svelte-dashboard-ui
+```
+
+```svelte
+<script lang="ts">
+  import { DashboardProvider, Card, ButtonGroup, configureDashboard } from 'svelte-dashboard-ui';
+
+  // Optional: configure global defaults outside provider
+  configureDashboard({
+    theme: 'light',
+    platform: 'PC'
+  });
+
+  let range = $state('day');
+</script>
+
+<DashboardProvider theme="light" platform="PC">
+  <Card title="Overview" desc="Real-time">
+    <ButtonGroup
+      columns={[
+        { title: 'Day', field: 'day' },
+        { title: 'Week', field: 'week' }
+      ]}
+      bind:actived={range}
+    />
+  </Card>
+</DashboardProvider>
+```
+
+## Design Tokens (CSS Variables)
+
+Override on `:root` or `.sd-root[data-theme='dark']`:
+- `--sd-primary`: `#415fff` (dark: `#5c77ff`)
+- `--sd-bg`: `#f5f7fa` (dark: `#0b0e14`)
+- `--sd-surface`: `#ffffff` (dark: `#141923`)
+- `--sd-text`: `#111827` (dark: `#f3f6fc`)
+- `--sd-radius-sm`: `10px`, `--sd-radius-md`: `14px`, `--sd-radius-lg`: `20px`, `--sd-radius-pill`: `9999px`
+
+---
+
+## Components Reference (47 Components)
+
+### 1. UI (`svelte-dashboard-ui/ui`)
+
+- **Accordion**: Collapsible panel with optional `localStorage` state persistence.
+  - Props: `title: string`, `padding?: string`, `defaultOpen?: boolean = true`, `persistState?: boolean = true`, `children?: Snippet`
+  - Example: `<Accordion title="Details" persistState={false}>Content</Accordion>`
+- **ButtonGroup**: Segmented pill control.
+  - Props: `columns: { title: string; field: string }[]`, `actived?: string` (`$bindable`), `onlyIcon?: boolean`, `onchange?: (field: string) => void`
+- **Card**: Floating squircle card with optional collapse & header/extend snippets.
+  - Props: `title?: string`, `desc?: string`, `expandable?: boolean = true`, `defaultExpanded?: boolean = true`, `ontoggle?: ({ expanded }) => void`, `header?: Snippet`, `extend?: Snippet`, `children?: Snippet`
+- **Dialog**: Modal dialog with frosted backdrop and ESC/backdrop close.
+  - Props: `title?: string`, `isWideScreen?: boolean`, `isModal?: boolean = true`, `theme?: 'light' | 'dark'`, `onClose?: () => void`, `children?: Snippet`, `footer?: Snippet`
+  - Methods: `show()`, `hide()`
+- **ConfirmDialog**: Imperative confirmation dialog.
+  - Props: `children?: Snippet`
+  - Methods: `show(title, message, buttons?, bodyStyle?)`, `hide()`, `onHide(cb)`
+- **Prompt**: Textarea input dialog with validation.
+  - Props: `title?: string`, `confirmText?: string` (`$bindable`), `placeholder?: string`, `onsubmit?: (text: string) => void`, `content?: Snippet`
+  - Methods: `showPrompt(text?)`, `submit()`, `hide()`
+- **Dropdown**: Action menu dropdown.
+  - Props: `buttonClass?: string`, `buttonText?: string`, `icon?: string`, `isIconOnly?: boolean`, `disabled?: boolean`, `menuClass?: string`, `ontoggle?: ({ isOpen }) => void`, `children?: Snippet`
+- **Select**: Searchable single-select dropdown.
+  - Props: `items: T[]`, `value?: any` (`$bindable`), `placeholder?: string`, `labelField?: string = 'name'`, `valueField?: string = 'id'`, `searchable?: boolean`, `disabled?: boolean`, `onchange?: (val: any) => void`
+- **TabContainer**: Pill tab strip.
+  - Props: `pages: { title: string; icon?: string; field?: string }[]`, `current?: TabPage` (`$bindable`), `justified?: boolean`, `onchange?: (page) => void`, `extra?: Snippet`, `children?: Snippet`
+- **Pagination**: Page number navigator.
+  - Props: `pageCount?: number = 20`, `current?: number = 1` (`$bindable`), `onnavigate?: (page: number) => void`
+- **PaginationArray**: Client-side array paginator.
+  - Props: `items: T[]`, `itemsPerPage?: number = 10`, `current?: number = 1` (`$bindable`), `onnavigate?: ({ current }) => void`, `children?: Snippet<[T[]]>`
+- **PageItemsContainer**: Simple list renderer with snippet.
+  - Props: `items: T[]`, `children?: Snippet<[T]>`
+- **Rating**: Star rating display.
+  - Props: `rating?: number = 4.2` (`$bindable`), `maxRating?: number = 5`
+- **Empty**: Empty state placeholder with inline SVG illustration.
+  - Props: `imageSrc?: string`, `title?: string = '暂无数据'`, `message?: string`
+- **Loading / LoadingWave / Landing / ReloadAction**: Spinners and wave/pulse indicators.
+- **Watermark**: Canvas watermark overlay (fullscreen or parent-relative).
+  - Props: `fullscreen?: boolean = false`, `text?: string = 'Watermark'`, `theme?: 'light' | 'dark'`, `style?: { fontSize, fontFamily, rotation, tileSize }`
+- **Welcome**: Greeting hero card with holiday detection (`chinese-days`).
+  - Props: `name?: string = '用户'`, `avatar?: string`
+
+### 2. Date (`svelte-dashboard-ui/date`)
+
+- **DatePicker**: Desktop date/range picker powered by `date-fns` with presets (`上周`, `前30天`, `本月`, `上月`).
+  - Props: `startTime?: string` (`$bindable`), `endTime?: string` (`$bindable`), `format?: string = 'MM-dd'`, `singleDatePicker?: boolean`, `timePicker?: boolean`, `onchange?: ({ startTime, endTime, origin }) => void`, `onsingle?: (startTime: string) => void`
+- **MobileDatePicker**: Bottom-sheet date range picker.
+  - Props: `startTime?: string` (`$bindable`), `endTime?: string` (`$bindable`), `style?: string`, `onchange?: ({ startTime, endTime }) => void`
+- **TimePicker**: Auto-switches between `DatePicker` and `MobileDatePicker` based on `platform`.
+  - Props: `startTime?: string` (`$bindable`), `endTime?: string` (`$bindable`), `platform?: 'PC' | 'mobile'`, `onchange`
+- **WeekPicker**: ISO week selector powered by `date-fns`.
+  - Props: `returnFormat?: string = 'yyyy-MM-dd'`, `ondone?: ({ weekNumber, startDate, endDate }) => void`
+  - Methods: `show()`
+
+### 3. File (`svelte-dashboard-ui/file`)
+
+- **FileSelector**: Click-to-select file dropzone.
+  - Props: `accept?: string`, `multiple?: boolean = true`, `onFileSelected?: (files: FileList) => void`, `children?: Snippet`
+- **ImageSelector**: Single image selector with DataURL preview.
+  - Props: `imagePreviewData?: string` (`$bindable`), `accept?: string`, `onImageSelected?: (file: File) => void`
+- **FileUpload**: Drag-and-drop uploader supporting `uploadHandler` or `uploadUrl`.
+  - Props: `accept?: string`, `uploadUrl?: string | Function`, `params?: Record<string, any>`, `uploadHandler?: (file: File, params) => Promise<any>`, `onsuccess`, `onerror`, `children?: Snippet`
+- **FileUploadDialog**: Modal file uploader.
+  - Props: `title?: string = '上传文件'`, `accept?: string`, `params?: Record<string, any>`, `uploadHandler: (file: File, params?) => Promise<any>`, `onsuccess`, `onerror`, `onclose`
+  - Methods: `showDialog()`, `hideDialog()`
+- **ImgPreviewer**: Lightbox gallery powered by `@fancyapps/ui`.
+  - Props: `imgs: string[] | string`, `alt?: string`, `url?: string`, `style?: string`
+
+### 4. Editors (`svelte-dashboard-ui/editors`)
+
+- **MonacoEditor**: Code & diff editor (`monaco-editor`) with YAML/JSON validation.
+  - Props: `value?: Record<string, any> | string` (`$bindable`), `theme?: 'light' | 'dark'`, `mode?: 'edit' | 'read' | 'compare'`, `objectMode?: boolean`, `language?: string = 'yaml'`, `ignoredKeys?: string[]`, `parseError?: Error | null` (`$bindable`), `from?: string`, `to?: string`, `onInitialize`
+  - Methods: `actions`, `gotoLineAndColumn(line, col)`, `update(newValue)`
+- **ConfigEditor**: Full YAML config workflow (load, validate, diff, prompt comment, submit).
+  - Props: `loader: () => Promise<any>`, `poster: (value, comment?) => Promise<any>`, `theme?: 'light' | 'dark'`, `skipCommentPrompt?: boolean = false`, `maxNodeSize?: number = 1024`, `onError?: (title, error) => void`
+- **MarkdownEditor**: `vditor` wrapper with theme sync.
+  - Props: `value?: string` (`$bindable`), `theme?: 'light' | 'dark'`, `minHeight?: number = 600`
+- **TextEditor**: `@tinymce/tinymce-svelte` wrapper.
+  - Props: `value?: string` (`$bindable`), `height?: number = 200`, `toolbar?: string`, `apiKey?: string`, `scriptSrc?: string`, `conf?: Record<string, any>`
+
+### 5. Charts (`svelte-dashboard-ui/charts`)
+
+All G2Plot charts accept `data`, `options` (partial G2Plot options), and `theme?: 'light' | 'dark'`:
+- **Line**: `data`, `isOneDay`, `showFirstArea`, `timeMask`, `updateRender(data?, type?)`
+- **Area**: `data`, `xField`, `yField`, `seriesField`, `isOneDay`, `mask`, `update(opts?)`, `changeData(data)`
+- **Column**: `data`, `xField`, `yField`, `seriesField`, `update(opts?)`
+- **Bar**: `data`, `xField`, `yField`
+- **Pie**: `data`, `colorField`, `angleField`, `percent`, `legend`, `onelementclick?: (item) => void`, `update(opts?)`
+- **Rose**: `data`, `xField`, `yField`, `update(opts?)`
+- **Funnel**: `data`, `xField`, `yField`, `update(opts?)`
+- **Gauge**: `percent` (0-100 or 0-1), `updateChart()`
+- **Progress**: `percent` (0-1), `height`, `width`, `color`
+- **MiniLine**: `data`, `xField`, `yField`, `seriesField`, `update(opts?)`
+- **Node**: `data`, `xField`, `yField`, `seriesField`, `update(opts?)`
+- **WordCloud**: `data`, `wordField`, `weightField`, `colorField`, `updateRender(data?)`
+- **Map / MapCity** (`g2`): `data`, `geoData` / `geoDataUrl`, `cityData` / `cityDataUrl` (for `MapCity`), `platform`
